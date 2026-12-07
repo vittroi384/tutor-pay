@@ -49,7 +49,7 @@ function itemOf(
 function amountOf(items: RateItem[], gradeId: number, col: RateColumn) {
   return itemOf(items, gradeId, col)?.amount ?? 0;
 }
-/** 셀 표시: 구간형이면 두 줄로 "50,000 / 3차시~ 30,000". 이후 단가가 기본과 같으면 일괄로 취급 */
+/** 셀 표시: 구간형이면 두 줄로 "52,000 / 3차시~ 32,000". 이후 단가가 기본과 같으면 일괄로 취급 */
 function RateCellValue({ item }: { item: RateItem | undefined }) {
   if (!item) return <>0</>;
   if (item.amountAfter == null || item.amountAfter === item.amount)

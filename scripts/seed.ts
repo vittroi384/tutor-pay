@@ -30,22 +30,22 @@ BEGIN
     INSERT INTO rate_items (rate_table_id, grade_id, pay_type, role, amount)
     SELECT new_id, grade_id, pay_type, role, amount FROM rate_items WHERE rate_table_id = prev_id;
   END IF;
-  UPDATE rate_items SET amount = 50000, amount_after = 30000, tier_limit = 2
+  UPDATE rate_items SET amount = 52000, amount_after = 32000, tier_limit = 2
     WHERE rate_table_id = new_id AND pay_type = '관내' AND role = '주강사';
-  UPDATE rate_items SET amount = 30000, amount_after = NULL, tier_limit = NULL
+  UPDATE rate_items SET amount = 31000, amount_after = NULL, tier_limit = NULL
     WHERE rate_table_id = new_id AND pay_type = '관내' AND role = '보조강사';
-  UPDATE rate_items SET amount = 60000, amount_after = 40000, tier_limit = 2
+  UPDATE rate_items SET amount = 63000, amount_after = 42000, tier_limit = 2
     WHERE rate_table_id = new_id AND pay_type = '관외' AND role = '주강사';
-  UPDATE rate_items SET amount = 40000, amount_after = NULL, tier_limit = NULL
+  UPDATE rate_items SET amount = 41000, amount_after = NULL, tier_limit = NULL
     WHERE rate_table_id = new_id AND pay_type = '관외' AND role = '보조강사';
   INSERT INTO rate_items (rate_table_id, grade_id, pay_type, role, amount)
-  SELECT new_id, g.id, '유아', r.role, CASE r.role WHEN '주강사' THEN 40000 ELSE 35000 END
+  SELECT new_id, g.id, '유아', r.role, CASE r.role WHEN '주강사' THEN 43000 ELSE 36000 END
   FROM grades g CROSS JOIN (VALUES ('주강사'), ('보조강사')) AS r(role);
   INSERT INTO rate_items (rate_table_id, grade_id, pay_type, role, amount, region_group)
-  SELECT new_id, g.id, pt.pay_type, r.role, CASE r.role WHEN '주강사' THEN 50000 ELSE 35000 END, '나래·다솜'
+  SELECT new_id, g.id, pt.pay_type, r.role, CASE r.role WHEN '주강사' THEN 54000 ELSE 37000 END, '나래·다솜'
   FROM grades g CROSS JOIN (VALUES ('관내'), ('관외')) AS pt(pay_type) CROSS JOIN (VALUES ('주강사'), ('보조강사')) AS r(role);
   INSERT INTO rate_items (rate_table_id, grade_id, pay_type, role, amount)
-  SELECT new_id, g.id, '부스', NULL, 35000 FROM grades g;
+  SELECT new_id, g.id, '부스', NULL, 38000 FROM grades g;
   UPDATE rate_items SET amount = 0, amount_after = NULL, tier_limit = NULL
    WHERE rate_table_id = new_id
      AND grade_id IN (SELECT id FROM grades WHERE code IN ('B등급', '연구원'));

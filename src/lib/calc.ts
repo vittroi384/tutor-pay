@@ -53,7 +53,7 @@ export const INSTITUTION_TYPES = [
   "어린이집",
   "기타 기관",
 ] as const;
-/** 일괄 단가(주 5만·보조 3.5만)가 적용되는 지역 — 강사의 지역 값으로 판별 */
+/** 일괄 단가(주 5.4만·보조 3.7만)가 적용되는 지역 — 강사의 지역 값으로 판별 */
 export const FLAT_RATE_REGIONS = ["나래", "다솜"] as const;
 export const FLAT_RATE_GROUP = "나래·다솜";
 /** 강사 지역 → 단가표 지역 그룹 ('나래·다솜' 또는 null=기본) */
@@ -196,7 +196,7 @@ export function pickRateItem(
 
 /**
  * 구간 단가의 세전: 경계(tierLimit, 기본 2차시)까지는 기본 단가,
- * 그 이후 차시는 amountAfter 로 계산. 0.5차시는 비례(예: 관내 2.5차시 = 5+5+1.5만).
+ * 그 이후 차시는 amountAfter 로 계산. 0.5차시는 비례(예: 관내 2.5차시 = 5.2+5.2+1.6만).
  */
 export function grossOfItem(
   sessions: number | null | undefined,
