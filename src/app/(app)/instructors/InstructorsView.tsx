@@ -481,7 +481,7 @@ export function InstructorForm({
                 .map((r) => ({ value: r, label: r }))}
             />
             <p className="mt-1 text-[11px] text-slate-400">
-              나래·다솜 강사는 단가가 일괄 적용됩니다(주 5만 · 보조 3.5만).
+              나래·다솜 강사는 단가가 일괄 적용됩니다(주 5.4만 · 보조 3.7만).
             </p>
           </div>
         </div>

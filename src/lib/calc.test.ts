@@ -46,16 +46,16 @@ const item = (
   }) as RateItem;
 
 const items: RateItem[] = [
-  item(G.S, "관내", "주강사", 50000, { amountAfter: 30000, tierLimit: 2 }),
-  item(G.S, "관내", "보조강사", 30000),
-  item(G.S, "관외", "주강사", 60000, { amountAfter: 40000, tierLimit: 2 }),
+  item(G.S, "관내", "주강사", 52000, { amountAfter: 32000, tierLimit: 2 }),
+  item(G.S, "관내", "보조강사", 31000),
+  item(G.S, "관외", "주강사", 63000, { amountAfter: 42000, tierLimit: 2 }),
   item(G.S, "기관지급", null, 0),
   item(G.S, "교구정리", null, 20000),
   item(G.A, "관내", "주강사", 40000),
   item(G.연구원, "관내", "주강사", 0),
   // 나래·다솜 일괄 단가 칸 (지역 그룹 우선)
-  item(G.S, "관내", "주강사", 50000, { regionGroup: "나래·다솜" }),
-  item(G.S, "관내", "보조강사", 35000, { regionGroup: "나래·다솜" }),
+  item(G.S, "관내", "주강사", 54000, { regionGroup: "나래·다솜" }),
+  item(G.S, "관내", "보조강사", 37000, { regionGroup: "나래·다솜" }),
 ];
 
 const tables: RateTable[] = [
@@ -84,14 +84,14 @@ describe("findRateTable — 강의 날짜에 적용되는 버전", () => {
 describe("pickRateItem / regionGroupOf — 칸 선택", () => {
   it("지역 그룹 칸이 있으면 우선", () => {
     const r = pickRateItem(items, G.S, "관내", "보조강사", "나래");
-    assert.equal(r?.amount, 35000);
+    assert.equal(r?.amount, 37000);
   });
   it("지역 그룹 칸이 없으면 기본 칸으로 폴백", () => {
     const r = pickRateItem(items, G.S, "관외", "주강사", "다솜");
-    assert.equal(r?.amount, 60000);
+    assert.equal(r?.amount, 63000);
   });
   it("일반 지역은 기본 칸", () => {
-    assert.equal(pickRateItem(items, G.S, "관내", "보조강사", "가온")?.amount, 30000);
+    assert.equal(pickRateItem(items, G.S, "관내", "보조강사", "가온")?.amount, 31000);
     assert.equal(regionGroupOf("가온"), null);
     assert.equal(regionGroupOf("나래"), "나래·다솜");
     assert.equal(regionGroupOf(null), null);
@@ -110,16 +110,16 @@ describe("lookupUnitPrice — 단가 결정 규칙", () => {
     assert.equal(lookupUnitPrice(items, G.S, "수동기입", null, null), 0);
   });
   it("역할 구분 유형: 보조강사만 보조 단가, 역할 미지정은 주강사 단가", () => {
-    assert.equal(lookupUnitPrice(items, G.S, "관내", "보조강사", null), 30000);
-    assert.equal(lookupUnitPrice(items, G.S, "관내", null, null), 50000);
-    assert.equal(lookupUnitPrice(items, G.S, "관내", "주강사", null), 50000);
+    assert.equal(lookupUnitPrice(items, G.S, "관내", "보조강사", null), 31000);
+    assert.equal(lookupUnitPrice(items, G.S, "관내", null, null), 52000);
+    assert.equal(lookupUnitPrice(items, G.S, "관내", "주강사", null), 52000);
   });
   it("역할 무관 유형은 role 을 무시", () => {
     assert.equal(lookupUnitPrice(items, G.S, "교구정리", "보조강사", null), 20000);
   });
   it("규칙에 없는(옛/삭제된) 유형은 관내로 취급하되 역할은 유지(시트 SWITCH 기본값)", () => {
-    assert.equal(lookupUnitPrice(items, G.S, "옛유형", "보조강사", null), 30000);
-    assert.equal(lookupUnitPrice(items, G.S, "옛유형", null, null), 50000);
+    assert.equal(lookupUnitPrice(items, G.S, "옛유형", "보조강사", null), 31000);
+    assert.equal(lookupUnitPrice(items, G.S, "옛유형", null, null), 52000);
   });
   it("칸이 없으면 0", () => {
     assert.equal(lookupUnitPrice(items, G.A, "관외", "주강사", null), 0);
@@ -127,21 +127,21 @@ describe("lookupUnitPrice — 단가 결정 규칙", () => {
 });
 
 describe("grossOfItem — 차시 구간 단가", () => {
-  const tiered = items[0]; // 관내 주강사 5만, 2차시 초과 3만
+  const tiered = items[0]; // 관내 주강사 5.2만, 2차시 초과 3.2만
   it("경계 이하는 기본 단가 × 차시", () => {
-    assert.equal(grossOfItem(1, tiered, 0), 50000);
-    assert.equal(grossOfItem(2, tiered, 0), 100000);
+    assert.equal(grossOfItem(1, tiered, 0), 52000);
+    assert.equal(grossOfItem(2, tiered, 0), 104000);
   });
   it("경계 초과분은 amountAfter (0.5차시 비례)", () => {
-    assert.equal(grossOfItem(3, tiered, 0), 130000);
-    assert.equal(grossOfItem(2.5, tiered, 0), 115000);
-    assert.equal(grossOfItem(4, tiered, 0), 160000);
+    assert.equal(grossOfItem(3, tiered, 0), 136000);
+    assert.equal(grossOfItem(2.5, tiered, 0), 120000);
+    assert.equal(grossOfItem(4, tiered, 0), 168000);
   });
   it("경계 이전의 0.5차시도 비례", () => {
-    assert.equal(grossOfItem(1.5, tiered, 0), 75000);
+    assert.equal(grossOfItem(1.5, tiered, 0), 78000);
   });
   it("amountAfter 가 없으면 단순 곱", () => {
-    assert.equal(grossOfItem(3, items[1], 0), 90000);
+    assert.equal(grossOfItem(3, items[1], 0), 93000);
   });
   it("칸이 없으면 폴백 단가로 곱", () => {
     assert.equal(grossOfItem(2, undefined, 12000), 24000);
@@ -184,12 +184,12 @@ describe("calcAmounts — 단가·세전·세후 한 번에", () => {
       sessions: 3,
     });
     assert.deepEqual(r, {
-      unitPrice: 50000,
-      unitPriceAfter: 30000,
+      unitPrice: 52000,
+      unitPriceAfter: 32000,
       tierLimit: 2,
-      grossAmount: 130000,
-      netAmount: 125710,
-      withholding: 4290,
+      grossAmount: 136000,
+      netAmount: 131512,
+      withholding: 4488,
     });
   });
   it("나래·다솜 보조강사는 일괄 칸", () => {
@@ -201,8 +201,8 @@ describe("calcAmounts — 단가·세전·세후 한 번에", () => {
       sessions: 2,
       region: "다솜",
     });
-    assert.equal(r.unitPrice, 35000);
-    assert.equal(r.grossAmount, 70000);
+    assert.equal(r.unitPrice, 37000);
+    assert.equal(r.grossAmount, 74000);
   });
   it("강사 미배정(등급 없음)은 0 원", () => {
     const r = calcAmounts(items, {

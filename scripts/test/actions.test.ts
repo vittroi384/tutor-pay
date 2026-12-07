@@ -137,7 +137,7 @@ async function main() {
     "기관",
   ).id;
 
-  // 다중 강사 배정: 관외, 주강사 A(60,000) + 보조강사 B(30,000), 3차시
+  // 다중 강사 배정: 관외, 주강사 A(63,000) + 보조강사 B(B등급 0원), 3차시
   const common = {
     date: "2031-03-10",
     startTime: "09:10",
@@ -167,10 +167,10 @@ async function main() {
   const rows = await db.select().from(lectures).where(eq(lectures.note, tag));
   const rA = rows.find((r) => r.instructorId === iA)!;
   const rB = rows.find((r) => r.instructorId === iB)!;
-  assert.equal(rA.unitPrice, 60000, "A 관외 주강사 단가");
-  // 2026-08 개편: 관외 주 3차시 = 6+6+4만 (1~2차시 6만, 이후 4만)
-  assert.equal(rA.grossAmount, 160000);
-  assert.equal(rA.netAmount, Math.floor((160000 * 967) / 1000)); // 154,720
+  assert.equal(rA.unitPrice, 63000, "A 관외 주강사 단가");
+  // 2026-08 개편: 관외 주 3차시 = 6.3+6.3+4.2만 (1~2차시 6.3만, 이후 4.2만)
+  assert.equal(rA.grossAmount, 168000);
+  assert.equal(rA.netAmount, Math.floor((168000 * 967) / 1000)); // 162,456
   assert.equal(rB.unitPrice, 0, "B등급 단가는 0원 (미사용)");
   assert.equal(rB.netAmount, 0);
   assert.equal(rA.content, "로봇코딩", "별칭 '로봇' → 표준명 정규화");
@@ -254,9 +254,9 @@ async function main() {
   const rA2 = (
     await db.select().from(lectures).where(eq(lectures.id, rA.id))
   )[0];
-  // 관외 주 4차시 = 6+6+4+4만 (개편 구간)
-  assert.equal(rA2.grossAmount, 200000);
-  assert.equal(rA2.netAmount, 193400);
+  // 관외 주 4차시 = 6.3+6.3+4.2+4.2만 (개편 구간)
+  assert.equal(rA2.grossAmount, 210000);
+  assert.equal(rA2.netAmount, 203070);
 
   // 등급 변경은 기존 강의에 소급되지 않음
   ok(
@@ -273,7 +273,7 @@ async function main() {
   const rA3 = (
     await db.select().from(lectures).where(eq(lectures.id, rA.id))
   )[0];
-  assert.equal(rA3.unitPrice, 60000, "등급 변경 후에도 기존 단가 스냅샷 유지");
+  assert.equal(rA3.unitPrice, 63000, "등급 변경 후에도 기존 단가 스냅샷 유지");
   ok(
     await updateInstructor(iA, {
       name: `테스트A${tag}`,
@@ -377,7 +377,7 @@ async function main() {
   const mar = (
     await db.select().from(lectures).where(eq(lectures.id, rA.id))
   )[0];
-  assert.equal(mar.unitPrice, 60000, "이전 강의는 소급 없음");
+  assert.equal(mar.unitPrice, 63000, "이전 강의는 소급 없음");
   ok(await deleteRateTable(rt), "단가표 버전 삭제");
 
   // ---- 지급유형·등급 추가 (단가표 종류 확장) ----
@@ -660,33 +660,33 @@ async function main() {
       .values({ name: tag + "구간검증", gradeId: gradeA!.id })
       .returning();
     const t1 = await mk({ sessions: 4 }, tierInst.id);
-    assert.equal(t1.grossAmount, 160000, "관내 주 4차시 = 5+5+3+3만");
-    assert.equal(t1.netAmount, 154720, "관내 주 4차시 세후");
-    assert.equal(t1.unitPriceAfter, 30000, "구간 단가 스냅샷(3차시~ 3만)");
+    assert.equal(t1.grossAmount, 168000, "관내 주 4차시 = 5.2+5.2+3.2+3.2만");
+    assert.equal(t1.netAmount, 162456, "관내 주 4차시 세후");
+    assert.equal(t1.unitPriceAfter, 32000, "구간 단가 스냅샷(3차시~ 3.2만)");
     assert.equal(t1.tierLimit, 2, "구간 경계 스냅샷");
     const t2 = await mk({ sessions: 2.5 }, tierInst.id);
     assert.equal(
       t2.grossAmount,
-      115000,
-      "관내 주 2.5차시 = 5+5+1.5만 (0.5차시 비례)",
+      120000,
+      "관내 주 2.5차시 = 5.2+5.2+1.6만 (0.5차시 비례)",
     );
     const t3 = await mk({ sessions: 4, role: "보조강사" }, tierInst.id);
-    assert.equal(t3.grossAmount, 120000, "관내 보조 4차시 = 3만×4 일괄");
+    assert.equal(t3.grossAmount, 124000, "관내 보조 4차시 = 3.1만×4 일괄");
     assert.equal(t3.unitPriceAfter, null, "일괄 단가는 구간 스냅샷 없음");
     const [gInst] = await db
       .insert(instructors)
       .values({ name: tag + "나래검증", gradeId: gradeA!.id, region: "나래" })
       .returning();
     const t4 = await mk({ sessions: 4, payType: "관외" }, gInst.id);
-    assert.equal(t4.grossAmount, 200000, "나래 강사: 관외 4차시도 일괄 5만×4");
+    assert.equal(t4.grossAmount, 216000, "나래 강사: 관외 4차시도 일괄 5.4만×4");
     const t4b = await mk({ sessions: 3, role: "보조강사" }, gInst.id);
-    assert.equal(t4b.grossAmount, 105000, "나래 보조 3차시 = 3.5만×3");
+    assert.equal(t4b.grossAmount, 111000, "나래 보조 3차시 = 3.7만×3");
     await deleteInstructor(gInst.id);
     const t5 = await mk({ sessions: 3, payType: "부스" }, tierInst.id);
-    assert.equal(t5.grossAmount, 105000, "부스 3차시 = 3.5만×3 (역할 무관)");
+    assert.equal(t5.grossAmount, 114000, "부스 3차시 = 3.8만×3 (역할 무관)");
     const t6 = await mk({ sessions: 2, payType: "유아" }, tierInst.id);
     await deleteInstructor(tierInst.id);
-    assert.equal(t6.grossAmount, 80000, "유아 주 2차시 = 4만×2");
+    assert.equal(t6.grossAmount, 86000, "유아 주 2차시 = 4.3만×2");
   }
 
   // ---- 세금 구분: 기본 3.3%, 기타소득 8.8%, 비과세 0%, 수정 시 재계산 ----
@@ -1151,7 +1151,7 @@ async function main() {
   });
   assert.ok(
     booth && booth.manual === false,
-    "'부스' 지급유형 존재(2026-08 개편: 단가표 3.5만 계산)",
+    "'부스' 지급유형 존재(2026-08 개편: 단가표 3.8만 계산)",
   );
 
   // ---- 강의 ↔ 교구 연동: 등록 시 대여 생성, 초과 시 전체 롤백, 강의 삭제 시 대여 함께 삭제 ----
